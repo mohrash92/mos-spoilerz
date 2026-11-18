@@ -1173,23 +1173,23 @@ useEffect(() => {
 
           ) : !userId ? (
 
-            <div className="empty-feed auth-gate">
+<div className="empty-feed auth-gate">
+  <p className="section-label">MO'S SPOILERS — GTA 6 SPECIAL</p>
+  <h1>No waiting.<br />No filters<span>.</span></h1>
+  <p className="empty-copy">
+    All the biggest spoilers in one place featuring exclusive GTA 6 leaks, gameplay, and story clips today. Create a free account to unlock approved videos, upload clips, and join the discussion.
+  </p>
+  <div className="gate-actions">
+    <button className="primary-button" type="button" onClick={() => openAuth("signup")}>
+      Unlock GTA 6 &amp; All Videos <span>↗</span>
+    </button>
+    <button className="gate-signin" type="button" onClick={() => openAuth("signin")}>
+      Already a member? Sign in
+    </button>
+  </div>
+</div>
 
-              <p className="section-label">MO'S SPOILERZ / MEMBERS FEED</p>
 
-              <h1>Your feed<br />is waiting<span>.</span></h1>
-
-              <p className="empty-copy">Sign up and verify your email to watch approved videos, upload for review, like, and comment.</p>
-
-              <div className="gate-actions">
-
-                <button className="primary-button" type="button" onClick={() => openAuth("signup")}>Sign up <span>↗</span></button>
-
-                <button className="gate-signin" type="button" onClick={() => openAuth("signin")}>Already a member? Sign in</button>
-
-              </div>
-
-            </div>
 
           ) : clips.length ? (
 
