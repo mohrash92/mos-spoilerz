@@ -1,7 +1,5 @@
 "use client";
 
-
-
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 
 import { Turnstile } from "@marsidev/react-turnstile";
@@ -9,8 +7,6 @@ import { Turnstile } from "@marsidev/react-turnstile";
 import { Upload } from "tus-js-client";
 
 import { isSupabaseConfigured, resumableUploadEndpoint, supabase, supabaseAnonKey } from "@/lib/supabase";
-
-
 
 type ClipStatus = "uploading" | "pending" | "approved" | "rejected";
 
@@ -44,8 +40,6 @@ type View = "feed" | "upload" | "review" | "submissions";
 
 type AuthMode = "signup" | "signin";
 
-
-
 const maxFileSize = 50 * 1024 * 1024;
 
 const feedPageSize = 12;
@@ -55,8 +49,6 @@ const captchaSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 const captchaRequired = false;
 
 const usernamePattern = /^[a-zA-Z0-9_]{3,20}$/;
-
-
 
 function getErrorMessage(error: unknown, fallback: string) {
 
@@ -76,8 +68,6 @@ function getErrorMessage(error: unknown, fallback: string) {
 
 }
 
-
-
 function uploadResumable(file: File, storagePath: string, accessToken: string, onProgress: (progress: number) => void) {
 
   if (!resumableUploadEndpoint || !supabaseAnonKey) {
@@ -89,8 +79,6 @@ function uploadResumable(file: File, storagePath: string, accessToken: string, o
   const endpoint = resumableUploadEndpoint;
 
   const apiKey = supabaseAnonKey;
-
-
 
   return new Promise<void>((resolve, reject) => {
 
@@ -134,8 +122,6 @@ function uploadResumable(file: File, storagePath: string, accessToken: string, o
 
 }
 
-
-
 async function hydrateClips(records: ClipRecord[], currentUserId: string | null) {
 
   if (!supabase || records.length === 0) return [];
@@ -157,8 +143,6 @@ async function hydrateClips(records: ClipRecord[], currentUserId: string | null)
   if (commentsResult.error) throw commentsResult.error;
 
   if (metricsResult.error) throw metricsResult.error;
-
-
 
   const comments = commentsResult.data ?? [];
 
@@ -194,8 +178,6 @@ async function hydrateClips(records: ClipRecord[], currentUserId: string | null)
 
   }
 
-
-
   return records.map((clip) => {
 
     const metrics = metricsById.get(clip.id);
@@ -219,8 +201,6 @@ async function hydrateClips(records: ClipRecord[], currentUserId: string | null)
   });
 
 }
-
-
 
 function VideoCard({
 
@@ -262,8 +242,6 @@ function VideoCard({
 
   const [isMuted, setIsMuted] = useState(true);
 
-
-
   useEffect(() => {
 
     const video = videoRef.current;
@@ -284,8 +262,6 @@ function VideoCard({
 
   }, []);
 
-
-
   function togglePlayback() {
 
     const video = videoRef.current;
@@ -298,15 +274,11 @@ function VideoCard({
 
   }
 
-
-
   function toggleSound() {
 
     setIsMuted((muted) => !muted);
 
   }
-
-
 
   async function submitComment(event: FormEvent<HTMLFormElement>) {
 
@@ -339,8 +311,6 @@ function VideoCard({
     }
 
   }
-
-
 
   return (
 
@@ -420,8 +390,6 @@ function VideoCard({
 
 }
 
-
-
 function ReviewCard({ clip, onApprove, onReject }: { clip: Clip; onApprove: (clip: Clip) => void; onReject: (clip: Clip) => void }) {
 
   return (
@@ -455,8 +423,6 @@ function ReviewCard({ clip, onApprove, onReject }: { clip: Clip; onApprove: (cli
   );
 
 }
-
-
 
 export default function Home() {
 
@@ -505,6 +471,7 @@ export default function Home() {
   const [captchaRevision, setCaptchaRevision] = useState(0);
 
   const [notice, setNotice] = useState("");
+  const [verificationEmail, setVerificationEmail] = useState("");
 
   const fileInput = useRef<HTMLInputElement>(null);
 
@@ -515,8 +482,6 @@ export default function Home() {
   const loadingMoreRef = useRef(false);
 
   const nextCursorRef = useRef<ClipRecord | null>(null);
-
-
 
   async function loadProfile(id: string) {
 
@@ -531,8 +496,6 @@ export default function Home() {
     setIsAdmin(data.role === "admin");
 
   }
-
-
 
   const loadFeedPage = useCallback(async (cursor: ClipRecord | null, append: boolean, viewerId: string | null) => {
 
@@ -557,8 +520,6 @@ export default function Home() {
     setClips((current) => append ? [...current, ...hydrated] : hydrated);
 
   }, []);
-
-
 
   useEffect(() => {
 
@@ -630,35 +591,52 @@ export default function Home() {
 
   }, [loadFeedPage]);
 
-
-
   // Keep already-loaded feed items in sync when a clip row is deleted in Supabase.
+
 useEffect(() => {
+
   const client = supabase;
+
   if (!client) return;
 
   const channel = client
+
     .channel("clip-deletions")
+
     .on(
+
       "postgres_changes",
+
       { event: "DELETE", schema: "public", table: "clips" },
+
       (payload) => {
+
         const deletedId = (payload.old as { id?: string }).id;
+
         if (!deletedId) return;
 
         setClips((current) => current.filter((clip) => clip.id !== deletedId));
+
         setSubmissions((current) => current.filter((clip) => clip.id !== deletedId));
+
         setReviewQueue((current) => current.filter((clip) => clip.id !== deletedId));
+
       },
+
     )
+
     .subscribe();
 
   return () => {
+
     void client.removeChannel(channel);
+
   };
+
 }, []);
 
   useEffect(() => {
+
     if (!supabase || (view !== "review" && view !== "submissions")) return;
 
     let active = true;
@@ -693,8 +671,6 @@ useEffect(() => {
 
   }, [view, isAdmin, userId]);
 
-
-
   useEffect(() => {
 
     const sentinel = loadMoreRef.current;
@@ -702,8 +678,6 @@ useEffect(() => {
     const feed = feedRef.current;
 
     if (!sentinel || !feed || !supabase || !hasMoreClips || clips.length === 0 || view !== "feed") return;
-
-
 
     let active = true;
 
@@ -763,8 +737,6 @@ useEffect(() => {
 
   }, [clips.length, hasMoreClips, view, userId]);
 
-
-
   function openAuth(mode: AuthMode) {
 
     setAuthError("");
@@ -776,8 +748,6 @@ useEffect(() => {
     setAuthMode(mode);
 
   }
-
-
 
   async function handleAuth(event: FormEvent<HTMLFormElement>) {
 
@@ -801,8 +771,6 @@ useEffect(() => {
 
     }
 
-
-
     const formData = new FormData(event.currentTarget);
 
     const email = String(formData.get("email")).trim().toLowerCase();
@@ -814,8 +782,6 @@ useEffect(() => {
     setAuthBusy(true);
 
     setAuthError("");
-
-
 
     try {
 
@@ -851,7 +817,7 @@ useEffect(() => {
 
           setAuthMode(null);
 
-          setNotice("Check your email and click the verification link. Then sign in to watch videos and join in.");
+          setVerificationEmail(email);
 
           return;
 
@@ -913,8 +879,6 @@ useEffect(() => {
 
   }
 
-
-
   async function signOut() {
 
     if (!supabase) return;
@@ -941,8 +905,6 @@ useEffect(() => {
 
   }
 
-
-
   function chooseFile(file?: File) {
 
     setError("");
@@ -963,8 +925,6 @@ useEffect(() => {
 
   }
 
-
-
   async function uploadVideo(event: FormEvent<HTMLFormElement>) {
 
     event.preventDefault();
@@ -980,8 +940,6 @@ useEffect(() => {
     setError("");
 
     if (!supabase) { setError("Supabase is not configured."); setSaving(false); return; }
-
-
 
     const clipId = crypto.randomUUID();
 
@@ -1015,8 +973,6 @@ useEffect(() => {
 
       rowCreated = true;
 
-
-
       const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
 
       if (sessionError) throw sessionError;
@@ -1032,8 +988,6 @@ useEffect(() => {
       const { error: submitError } = await supabase.from("clips").update({ status: "pending" }).eq("id", clipId);
 
       if (submitError) throw submitError;
-
-
 
       URL.revokeObjectURL(selectedVideo.url);
 
@@ -1071,8 +1025,6 @@ useEffect(() => {
 
   }
 
-
-
   async function toggleLike(clip: Clip) {
 
     if (!supabase || !userId) { openAuth("signup"); return; }
@@ -1092,8 +1044,6 @@ useEffect(() => {
       : item));
 
   }
-
-
 
   async function postComment(clip: Clip, body: string) {
 
@@ -1123,8 +1073,6 @@ useEffect(() => {
 
   }
 
-
-
   async function moderateClip(clip: Clip, status: "approved" | "rejected") {
 
     if (!supabase || !isAdmin) return;
@@ -1153,8 +1101,6 @@ useEffect(() => {
 
   }
 
-
-
   async function deleteOwnSubmission(clip: Clip) {
 
     if (!supabase) return;
@@ -1170,8 +1116,6 @@ useEffect(() => {
     setSubmissions((current) => current.filter((item) => item.id !== clip.id));
 
   }
-
-
 
   return (
 
@@ -1214,8 +1158,6 @@ useEffect(() => {
         </div>
 
       </header>
-
-
 
       <section className={`main-view ${view === "upload" ? "upload-view" : view === "review" || view === "submissions" ? "dashboard-view" : "feed-view"}`} id="home">
 
@@ -1337,8 +1279,6 @@ useEffect(() => {
 
       </section>
 
-
-
       <nav className="bottom-nav" aria-label="Main navigation">
 
         <button className={view === "feed" ? "nav-active" : ""} type="button" onClick={() => setView("feed")} aria-current={view === "feed" ? "page" : undefined}><span className="nav-icon">▣</span>Feed</button>
@@ -1350,8 +1290,6 @@ useEffect(() => {
         {isAdmin && <button className={view === "review" ? "nav-active" : ""} type="button" onClick={() => setView("review")} aria-current={view === "review" ? "page" : undefined}><span className="nav-icon">✓</span>Review</button>}
 
       </nav>
-
-
 
       {authMode && (
 
@@ -1395,6 +1333,54 @@ useEffect(() => {
 
         </div>
 
+      )}
+
+      {verificationEmail && (
+        <div className="modal-backdrop">
+          <section
+            className="auth-modal verification-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="verification-title"
+            style={{ maxWidth: 480, textAlign: "center" }}
+          >
+            <div aria-hidden="true" style={{ fontSize: 52, marginBottom: 20 }}>✉</div>
+            <p className="section-label">MO'S SPOILERZ / ONE LAST STEP</p>
+            <h2 id="verification-title">CHECK YOUR<br /><em>EMAIL.</em></h2>
+            <p style={{ color: "#c5c5c5", lineHeight: 1.7, margin: "20px 0" }}>
+              Your account has been created. Before you can access the members feed,
+              you need to verify your email address.
+            </p>
+            <div style={{ background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.2)", borderRadius: 10, padding: 16, margin: "20px 0", overflowWrap: "anywhere" }}>
+              <strong>{verificationEmail}</strong>
+            </div>
+            <ol style={{ textAlign: "left", lineHeight: 1.9, paddingLeft: 24, margin: "24px 0" }}>
+              <li>Open the email from Mo's Spoilerz.</li>
+              <li>Click the verification link inside it.</li>
+              <li>Return here and sign in to access the feed.</li>
+            </ol>
+            <p style={{ color: "#aaa", fontSize: 13, marginBottom: 24 }}>
+              Can't see the email? Check your spam or junk folder.
+            </p>
+            <button
+              className="primary-button submit-button"
+              type="button"
+              onClick={() => {
+                setVerificationEmail("");
+                openAuth("signin");
+              }}
+            >
+              I've verified — sign in
+            </button>
+            <button
+              type="button"
+              onClick={() => setVerificationEmail("")}
+              style={{ display: "block", margin: "16px auto 0", background: "none", border: "none", color: "#aaa", cursor: "pointer", padding: 10, font: "inherit" }}
+            >
+              I'll do this later
+            </button>
+          </section>
+        </div>
       )}
 
     </main>
