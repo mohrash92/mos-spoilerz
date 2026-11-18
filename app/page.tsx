@@ -633,29 +633,30 @@ export default function Home() {
 
 
   // Keep already-loaded feed items in sync when a clip row is deleted in Supabase.
-  useEffect(() => {
-    if (!supabase) return;
+useEffect(() => {
+  const client = supabase;
+  if (!client) return;
 
-    const channel = supabase
-      .channel("clip-deletions")
-      .on(
-        "postgres_changes",
-        { event: "DELETE", schema: "public", table: "clips" },
-        (payload) => {
-          const deletedId = (payload.old as { id?: string }).id;
-          if (!deletedId) return;
+  const channel = client
+    .channel("clip-deletions")
+    .on(
+      "postgres_changes",
+      { event: "DELETE", schema: "public", table: "clips" },
+      (payload) => {
+        const deletedId = (payload.old as { id?: string }).id;
+        if (!deletedId) return;
 
-          setClips((current) => current.filter((clip) => clip.id !== deletedId));
-          setSubmissions((current) => current.filter((clip) => clip.id !== deletedId));
-          setReviewQueue((current) => current.filter((clip) => clip.id !== deletedId));
-        },
-      )
-      .subscribe();
+        setClips((current) => current.filter((clip) => clip.id !== deletedId));
+        setSubmissions((current) => current.filter((clip) => clip.id !== deletedId));
+        setReviewQueue((current) => current.filter((clip) => clip.id !== deletedId));
+      },
+    )
+    .subscribe();
 
-    return () => {
-      void supabase.removeChannel(channel);
-    };
-  }, []);
+  return () => {
+    void client.removeChannel(channel);
+  };
+}, []);
 
   useEffect(() => {
     if (!supabase || (view !== "review" && view !== "submissions")) return;
