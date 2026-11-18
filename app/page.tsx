@@ -1311,13 +1311,44 @@ useEffect(() => {
 
               <input className="text-field" id="auth-email" name="email" type="email" autoComplete="email" placeholder="you@example.com" required disabled={authBusy} />
 
-              {authMode === "signup" && <><label className="field-label" htmlFor="auth-username">USERNAME</label><input className="text-field" id="auth-username" name="username" type="text" minLength={3} maxLength={20} autoComplete="username" pattern="[A-Za-z0-9_]{3,20}" placeholder="letters, numbers, underscores" required disabled={authBusy} /></>}
 
+                {authMode === "signup" && (
+                <>
+                    <label className="field-label" htmlFor="auth-username">
+                    USERNAME
+                    </label>
+                    <input
+                    className="text-field"
+                    id="auth-username"
+                    name="username"
+                    type="text"
+                    minLength={3}
+                    maxLength={20}
+                    autoComplete="username"
+                    pattern="[A-Za-z0-9_]{3,20}"
+                    title="Username must be 3–20 characters using only letters, numbers and underscores."
+                    placeholder="Choose a unique username"
+                    required
+                    disabled={authBusy}
+                    />
+                </>
+                )}
               <label className="field-label" htmlFor="auth-password">PASSWORD</label>
 
-              <input className="text-field" id="auth-password" name="password" type="password" autoComplete={authMode === "signup" ? "new-password" : "current-password"} minLength={8} placeholder="At least 8 characters" required disabled={authBusy} />
-
-              {captchaRequired ? captchaSiteKey ? <div className="turnstile-wrap"><Turnstile key={captchaRevision} siteKey={captchaSiteKey} onSuccess={setCaptchaToken} onExpire={() => setCaptchaToken("")} options={{ theme: "dark", action: authMode }} /></div> : <p className="auth-error">Turnstile is not configured for this site.</p> : <p className="local-dev-note">Local development: bot check skipped.</p>}
+                <input
+                className="text-field"
+                id="auth-password"
+                name="password"
+                type="password"
+                autoComplete={authMode === "signup" ? "new-password" : "current-password"}
+                minLength={12}
+                pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9]).{12,}"
+                title="Password must be at least 12 characters and include an uppercase letter, lowercase letter, number and special character."
+                placeholder="12+ characters, uppercase, number & symbol"
+                required
+                disabled={authBusy}
+                />
+              {captchaRequired ? captchaSiteKey ? <div className="turnstile-wrap"><Turnstile key={captchaRevision} siteKey={captchaSiteKey} onSuccess={setCaptchaToken} onExpire={() => setCaptchaToken("")} options={{ theme: "dark", action: authMode }} /></div> : <p className="auth-error">Turnstile is not configured for this site.</p> : null}
 
               {authError && <p className="auth-error" role="alert">{authError}</p>}
 
