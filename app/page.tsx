@@ -1349,7 +1349,7 @@ useEffect(() => {
             <h2 id="verification-title">CHECK YOUR<br /><em>EMAIL.</em></h2>
             <p style={{ color: "#c5c5c5", lineHeight: 1.7, margin: "20px 0" }}>
               Your account has been created. Before you can access the members feed,
-              you need to verify your email address.
+              you need to verify your email address. (You may see an email invite from noreply@mail.app.supabase.io with subject: Confirm your email address)
             </p>
             <div style={{ background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.2)", borderRadius: 10, padding: 16, margin: "20px 0", overflowWrap: "anywhere" }}>
               <strong>{verificationEmail}</strong>
